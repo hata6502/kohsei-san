@@ -16,6 +16,7 @@ import {
 import type {
   MessageStorageEntry,
   ThreadHistoryAdapter,
+  ToolDefinition,
 } from "@assistant-ui/react";
 import {
   AssistantChatTransport,
@@ -39,7 +40,7 @@ import { z } from "zod";
 import type { ProofreadingMessage } from "../lintWorker";
 import { getMemoTitle } from "../useMemo";
 import type { Memo, MemosAction } from "../useMemo";
-import { ReadAloud } from "./ReadAloud";
+import { read_aloud } from "./readAlound";
 
 const getMemoParameters = z.object({});
 type GetMemoParameters = z.infer<typeof getMemoParameters>;
@@ -87,28 +88,28 @@ export const Chat: FunctionComponent<{
   const toolkit = useMemo(
     () =>
       defineToolkit({
-        read_aloud: {
-          type: "human",
-          description:
-            "文章の読み上げを文字起こしする入力UIを表示する。開始・完了ボタンまたはテキストファイル選択で、ユーザーが入力した文字起こしを返す。",
-          parameters: z.object({}),
-          render: ReadAloud,
-        },
+        read_aloud,
         get_memo: {
           type: "frontend",
           description: "文章を取得する",
           parameters: getMemoParameters,
-          execute: ({}: GetMemoParameters): GetMemoResult => ({
+          execute: () => ({
             result: memo.result,
             text: memo.text,
           }),
-          renderText: { complete: "文章を読みました。" },
-        },
+          render: ({ status }) =>
+            ({
+              complete: "文章を読みました。",
+              incomplete: null,
+              "requires-action": null,
+              running: null,
+            })[status.type],
+        } satisfies ToolDefinition<GetMemoParameters, GetMemoResult>,
         list_other_memos: {
           type: "frontend",
           description: "他のメモの一覧を取得する",
           parameters: listOtherMemosParameters,
-          execute: ({}: ListOtherMemosParameters): ListOtherMemosResult => ({
+          execute: () => ({
             memos: memos
               .filter(({ id }) => id !== memo.id)
               .map((memo) => ({
@@ -117,13 +118,16 @@ export const Chat: FunctionComponent<{
                 updatedAt: memo.updatedAt,
               })),
           }),
-          renderText: { complete: "メモの一覧を取得しました。" },
-        },
+          render: () => null,
+        } satisfies ToolDefinition<
+          ListOtherMemosParameters,
+          ListOtherMemosResult
+        >,
         get_other_memos: {
           type: "frontend",
           description: "指定した他のメモの本文を取得する",
           parameters: getOtherMemosParameters,
-          execute: ({ ids }: GetOtherMemosParameters): GetOtherMemosResult => ({
+          execute: ({ ids }) => ({
             memos: ids.map((id) => {
               const otherMemo = memos.find(
                 (otherMemo) => otherMemo.id === id && otherMemo.id !== memo.id,
@@ -134,18 +138,24 @@ export const Chat: FunctionComponent<{
               return { id: otherMemo.id, text: otherMemo.text };
             }),
           }),
-          renderText: {
-            complete: ({ result }: { result: GetOtherMemosResult }) =>
-              `メモ${result.memos.map((memo) => `「${getMemoTitle(memo)}」`).join("")}を読みました。`,
-          },
-        },
+          render: ({ status, result }) =>
+            ({
+              complete:
+                result &&
+                `メモ${result.memos.map((memo) => `「${getMemoTitle(memo)}」`).join("")}を読みました。`,
+              incomplete: null,
+              "requires-action": null,
+              running: null,
+            })[status.type],
+        } satisfies ToolDefinition<
+          GetOtherMemosParameters,
+          GetOtherMemosResult
+        >,
         set_ai_lint_messages: {
           type: "frontend",
           description: "AIによる見直し箇所をセットする",
           parameters: setAILintMessagesParameters,
-          execute: ({
-            messages,
-          }: SetAILintMessagesParameters): SetAILintMessagesResult => {
+          execute: ({ messages }) => {
             const errors: string[] = [];
 
             const aiMessages: ProofreadingMessage[] = messages.flatMap(
@@ -241,8 +251,17 @@ export const Chat: FunctionComponent<{
 
             return {};
           },
-          renderText: { complete: "見直し箇所を表示しました。" },
-        },
+          render: ({ status }) =>
+            ({
+              complete: "見直し箇所を表示しました。",
+              incomplete: null,
+              "requires-action": null,
+              running: null,
+            })[status.type],
+        } satisfies ToolDefinition<
+          SetAILintMessagesParameters,
+          SetAILintMessagesResult
+        >,
       }),
     [memo.result, memo.text, memos],
   );
