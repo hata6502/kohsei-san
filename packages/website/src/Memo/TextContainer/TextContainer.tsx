@@ -24,6 +24,7 @@ import type {
   ProofreadingMessage,
   ProofreadingMessageFix,
 } from "../../lintWorker";
+import { diffProofreadingResult } from "../../useMemo";
 import type { Memo, MemosAction } from "../../useMemo";
 import { PinIcon } from "./PinIcon";
 
@@ -107,19 +108,33 @@ export const TextContainer: React.FunctionComponent<{
       const prevMemo = prevMemos[memoIndex];
 
       const text = action ? action(prevMemo.text) : textFieldRef.current.value;
-      const memo = {
-        ...prevMemo,
-        result: undefined,
-        text,
-        updatedAt: new Date().toISOString(),
-      };
-
       const memos = [...prevMemos];
       memos.splice(memoIndex, 1);
-      memos.unshift(memo);
+      memos.unshift({
+        ...prevMemo,
+        result: diffProofreadingResult({
+          result: prevMemo.result,
+          prevText: prevMemo.text,
+          text,
+        }),
+        text,
+        updatedAt: new Date().toISOString(),
+      });
 
       return memos;
     });
+  };
+
+  const dispatchResult = (
+    action: (prevResult: Memo["result"]) => Memo["result"],
+  ) => {
+    dispatchMemos((prevMemos) =>
+      prevMemos.map((prevMemo) =>
+        prevMemo.id === memoID
+          ? { ...prevMemo, result: action(prevMemo.result) }
+          : prevMemo,
+      ),
+    );
   };
 
   useEffect(() => {
@@ -187,6 +202,15 @@ export const TextContainer: React.FunctionComponent<{
   const isPopoverOpen = Boolean(popoverAnchorEl);
 
   const handleFixClick = ({ message }: { message: ProofreadingMessage }) => {
+    dispatchResult(
+      (result) =>
+        result && {
+          ...result,
+          messages: result.messages.filter(
+            (candidate) => candidate !== message,
+          ),
+        },
+    );
     dispatchText((prevText) => {
       if (!message.fix) {
         throw new Error("message.fix is not defined");
@@ -215,13 +239,29 @@ export const TextContainer: React.FunctionComponent<{
     dispatchText();
   };
 
+  const updateMemoFragment = ({
+    selectionStart,
+    selectionEnd,
+    value,
+  }: HTMLTextAreaElement) => {
+    dispatchMemoFragment({
+      selectionStart,
+      selectionEnd,
+      text: value.slice(selectionStart, selectionEnd),
+    });
+  };
+
   const handleTextFieldChange: ChangeEventHandler<HTMLTextAreaElement> = (
     event,
   ) => {
     setDraftText(event.target.value);
+    updateMemoFragment(event.target);
   };
 
-  const handleTextFieldFocus = () => {
+  const handleTextFieldFocus: React.FocusEventHandler<HTMLTextAreaElement> = (
+    event,
+  ) => {
+    updateMemoFragment(event.target);
     dispatchIsTextContainerFocused(true);
   };
 
@@ -230,10 +270,7 @@ export const TextContainer: React.FunctionComponent<{
       throw new Error("Expected a textarea for memo selection");
     }
 
-    dispatchMemoFragment({
-      selectionStart: event.target.selectionStart,
-      selectionEnd: event.target.selectionEnd,
-    });
+    updateMemoFragment(event.target);
   };
 
   return (

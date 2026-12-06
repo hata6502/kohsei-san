@@ -1,5 +1,4 @@
-import React, { useReducer, useState } from "react";
-import type { PointerEventHandler } from "react";
+import React, { useEffect, useReducer, useState } from "react";
 import { styled } from "@mui/material/styles";
 import Alert from "@mui/material/Alert";
 import AppBar from "@mui/material/AppBar";
@@ -16,7 +15,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import { Edit, MemoActions } from "./Memo";
 import Home from "./Home";
 import Sidebar from "./Sidebar";
-import { createMemo, useMemo } from "./useMemo";
+import { createMemo, diffProofreadingResult, useMemo } from "./useMemo";
 
 const MemoContainer = styled(Container)(({ theme }) => ({
   marginBottom: theme.spacing(2),
@@ -42,6 +41,7 @@ const ToolbarOffset = styled("div")(({ theme }) => ({
 export interface MemoFragment {
   selectionStart: number;
   selectionEnd: number;
+  text: string;
 }
 
 const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
@@ -67,6 +67,7 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
     false,
   );
 
+  const [isEditing, setIsEditing] = useState(false);
   const [isSidebarOpen, dispatchIsSidebarOpen] = useState(false);
   const [isSplitMemoButtonPressing, setIsSplitMemoButtonPressing] =
     useState(false);
@@ -77,7 +78,18 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
   const [memoFragment, dispatchMemoFragment] = useState<MemoFragment>({
     selectionStart: 0,
     selectionEnd: 0,
+    text: "",
   });
+
+  // 「メモに切り出す」ボタンを押す前に消えないようにする
+  useEffect(() => {
+    const timeoutID = setTimeout(() => {
+      setIsEditing(isTextContainerFocused || isSplitMemoButtonPressing);
+    });
+    return () => {
+      clearTimeout(timeoutID);
+    };
+  }, [isSplitMemoButtonPressing, isTextContainerFocused]);
 
   const handleMenuIconClick = () => {
     dispatchIsSidebarOpen(true);
@@ -101,12 +113,20 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
       const memoIndex = prevMemos.findIndex(
         (prevMemo) => prevMemo.id === memo.id,
       );
+      const prevMemo = prevMemos[memoIndex];
+
+      const text = `${memo.text.slice(0, memoFragment.selectionStart)}${memo.text.slice(memoFragment.selectionEnd)}`;
       const existingMemos = [...prevMemos];
       existingMemos.splice(memoIndex, 1);
       existingMemos.unshift({
-        ...prevMemos[memoIndex],
-        result: undefined,
-        text: `${memo.text.slice(0, memoFragment.selectionStart)}${memo.text.slice(memoFragment.selectionEnd)}`,
+        ...prevMemo,
+        result: diffProofreadingResult({
+          result: prevMemo.result,
+          prevText: prevMemo.text,
+          text,
+        }),
+
+        text,
         updatedAt: new Date().toISOString(),
       });
 
@@ -116,17 +136,11 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
     dispatchMemoId(newMemo.id);
   };
 
-  const handleSplitMemoButtonPointerDown: PointerEventHandler = (event) => {
+  const handleSplitMemoButtonFocus = () => {
     setIsSplitMemoButtonPressing(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const handleSplitMemoButtonPointerUp: PointerEventHandler = (event) => {
-    const splitMemoButton = event.currentTarget;
-    // click可能にするため
-    setTimeout(() => {
-      setIsSplitMemoButtonPressing(false);
-      splitMemoButton.releasePointerCapture(event.pointerId);
-    });
+  const handleSplitMemoButtonBlur = () => {
+    setIsSplitMemoButtonPressing(false);
   };
 
   const handleSaveErrorClose = () => {
@@ -157,14 +171,13 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
 
           <Title variant="h6">校正さん</Title>
 
-          {isTextContainerFocused || isSplitMemoButtonPressing
-            ? memoFragment.selectionStart !== memoFragment.selectionEnd && (
+          {isEditing
+            ? memoFragment.text.includes("\n") && (
                 <Button
                   variant="text"
+                  onBlur={handleSplitMemoButtonBlur}
                   onClick={handleSplitMemoButtonClick}
-                  onPointerDown={handleSplitMemoButtonPointerDown}
-                  onPointerUp={handleSplitMemoButtonPointerUp}
-                  onPointerCancel={handleSplitMemoButtonPointerUp}
+                  onFocus={handleSplitMemoButtonFocus}
                 >
                   メモに切り出す
                 </Button>
