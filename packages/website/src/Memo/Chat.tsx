@@ -145,15 +145,20 @@ export const Chat: FunctionComponent<{
               return { id: otherMemo.id, text: otherMemo.text };
             }),
           }),
-          render: ({ status, result }) =>
-            ({
+          render: ({ status, result, isError }) => {
+            if (isError) {
+              return "メモを読み込めませんでした。";
+            }
+
+            return {
               complete:
                 result &&
                 `メモ${result.memos.map((memo) => `「${getMemoTitle(memo)}」`).join("")}を読みました。`,
               incomplete: null,
               "requires-action": null,
               running: null,
-            })[status.type],
+            }[status.type];
+          },
         } satisfies ToolDefinition<
           GetOtherMemosParameters,
           GetOtherMemosResult
