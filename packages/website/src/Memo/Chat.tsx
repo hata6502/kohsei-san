@@ -263,13 +263,18 @@ export const Chat: FunctionComponent<{
 
             return {};
           },
-          render: ({ status }) =>
-            ({
+          render: ({ status, isError }) => {
+            if (isError) {
+              return null;
+            }
+
+            return {
               complete: "見直し箇所を表示しました。",
               incomplete: null,
               "requires-action": null,
               running: null,
-            })[status.type],
+            }[status.type];
+          },
         } satisfies ToolDefinition<
           SetAILintMessagesParameters,
           SetAILintMessagesResult
