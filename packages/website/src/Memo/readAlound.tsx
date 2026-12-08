@@ -1,4 +1,7 @@
-import type { ToolDefinition } from "@assistant-ui/react";
+import type {
+  ToolCallMessagePartProps,
+  ToolDefinition,
+} from "@assistant-ui/react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
@@ -7,10 +10,14 @@ import type { ChangeEventHandler } from "react";
 import { z } from "zod";
 
 const parameters = z.object({});
-export const read_aloud: ToolDefinition<
-  z.infer<typeof parameters>,
-  { text: string }
-> = {
+type ReadAloudArgs = z.infer<typeof parameters>;
+type ReadAloudResult = { text: string };
+type ReadAloudProps = Pick<
+  ToolCallMessagePartProps<ReadAloudArgs, ReadAloudResult>,
+  "addResult"
+>;
+
+export const read_aloud: ToolDefinition<ReadAloudArgs, ReadAloudResult> = {
   type: "human",
   description:
     "文章の読み上げを文字起こしする入力UIを表示する。開始・完了ボタンまたはテキストファイル選択で、ユーザーが入力した文字起こしを返す。",
@@ -29,11 +36,7 @@ export const read_aloud: ToolDefinition<
   },
 };
 
-const ReadAloud = ({
-  addResult,
-}: {
-  addResult: (result: { text: string }) => void;
-}) => {
+const ReadAloud = ({ addResult }: ReadAloudProps) => {
   const [listening, setListening] = useState(false);
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(
     null,
