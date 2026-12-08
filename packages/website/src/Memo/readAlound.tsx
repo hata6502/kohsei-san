@@ -10,32 +10,33 @@ import type { ChangeEventHandler } from "react";
 import { z } from "zod";
 
 const parameters = z.object({});
-type ReadAloudArgs = z.infer<typeof parameters>;
+type ReadAloudParameters = z.infer<typeof parameters>;
 type ReadAloudResult = { text: string };
 
-export const read_aloud: ToolDefinition<ReadAloudArgs, ReadAloudResult> = {
-  type: "human",
-  description:
-    "文章の読み上げを文字起こしする入力UIを表示する。開始・完了ボタンまたはテキストファイル選択で、ユーザーが入力した文字起こしを返す。",
-  parameters,
-  render: ({ status, isError, addResult }) => {
-    if (isError) {
-      return null;
-    }
+export const read_aloud: ToolDefinition<ReadAloudParameters, ReadAloudResult> =
+  {
+    type: "human",
+    description:
+      "文章の読み上げを文字起こしする入力UIを表示する。開始・完了ボタンまたはテキストファイル選択で、ユーザーが入力した文字起こしを返す。",
+    parameters,
+    render: ({ status, isError, addResult }) => {
+      if (isError) {
+        return null;
+      }
 
-    return {
-      complete: null,
-      incomplete: null,
-      "requires-action": <ReadAloud addResult={addResult} />,
-      running: null,
-    }[status.type];
-  },
-};
+      return {
+        complete: null,
+        incomplete: null,
+        "requires-action": <ReadAloud addResult={addResult} />,
+        running: null,
+      }[status.type];
+    },
+  };
 
 const ReadAloud = ({
   addResult,
 }: Pick<
-  ToolCallMessagePartProps<ReadAloudArgs, ReadAloudResult>,
+  ToolCallMessagePartProps<ReadAloudParameters, ReadAloudResult>,
   "addResult"
 >) => {
   const [listening, setListening] = useState(false);
