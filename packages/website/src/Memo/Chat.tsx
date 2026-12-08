@@ -102,13 +102,18 @@ export const Chat: FunctionComponent<{
             result: memo.result,
             text: memo.text,
           }),
-          render: ({ status }) =>
-            ({
+          render: ({ status, isError }) => {
+            if (isError) {
+              return null;
+            }
+
+            return {
               complete: "文章を読みました。",
               incomplete: null,
               "requires-action": null,
               running: null,
-            })[status.type],
+            }[status.type];
+          },
         } satisfies ToolDefinition<GetMemoParameters, GetMemoResult>,
         list_other_memos: {
           type: "frontend",
@@ -263,13 +268,18 @@ export const Chat: FunctionComponent<{
 
             return {};
           },
-          render: ({ status }) =>
-            ({
+          render: ({ status, isError }) => {
+            if (isError) {
+              return null;
+            }
+
+            return {
               complete: "見直し箇所を表示しました。",
               incomplete: null,
               "requires-action": null,
               running: null,
-            })[status.type],
+            }[status.type];
+          },
         } satisfies ToolDefinition<
           SetAILintMessagesParameters,
           SetAILintMessagesResult
