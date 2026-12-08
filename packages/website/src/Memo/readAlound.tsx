@@ -12,10 +12,6 @@ import { z } from "zod";
 const parameters = z.object({});
 type ReadAloudArgs = z.infer<typeof parameters>;
 type ReadAloudResult = { text: string };
-type ReadAloudProps = Pick<
-  ToolCallMessagePartProps<ReadAloudArgs, ReadAloudResult>,
-  "addResult"
->;
 
 export const read_aloud: ToolDefinition<ReadAloudArgs, ReadAloudResult> = {
   type: "human",
@@ -36,7 +32,12 @@ export const read_aloud: ToolDefinition<ReadAloudArgs, ReadAloudResult> = {
   },
 };
 
-const ReadAloud = ({ addResult }: ReadAloudProps) => {
+const ReadAloud = ({
+  addResult,
+}: Pick<
+  ToolCallMessagePartProps<ReadAloudArgs, ReadAloudResult>,
+  "addResult"
+>) => {
   const [listening, setListening] = useState(false);
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(
     null,
