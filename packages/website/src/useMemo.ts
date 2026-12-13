@@ -28,13 +28,40 @@ export const createMemo = (): Memo => ({
 });
 
 export const getMemoTitle = (memo: Pick<Memo, "text">) =>
-  memo.text.trim().split("\n")[0] || "(空のメモ)";
+  memo.text.trim().split("\n")[0].trim().slice(0, 100) || "(空のメモ)";
 
 export const getMemoSectionTitles = (memo: Pick<Memo, "text">) => {
   const lines = memo.text.trim().split("\n").slice(1);
   return lines.flatMap((line, index) =>
-    lines[index - 1]?.trim() === "" ? [line.trim()] : [],
+    lines[index - 1]?.trim() === "" ? [line.trim().slice(0, 100)] : [],
   );
+};
+
+export const getMemoSchedule = (memo: Pick<Memo, "text">) => {
+  const title = getMemoTitle(memo);
+
+  let schedule;
+  let longestMatch = 0;
+  for (let start = 0; start < title.length; start++) {
+    for (let end = title.length; end > start; end--) {
+      if (end - start <= longestMatch) {
+        continue;
+      }
+      const candidate = title.slice(start, end);
+      if (!Number.isNaN(Number(candidate))) {
+        continue;
+      }
+      const date = new Date(candidate);
+      if (Number.isNaN(date.getTime())) {
+        continue;
+      }
+
+      schedule = date;
+      longestMatch = end - start;
+    }
+  }
+
+  return schedule;
 };
 
 export type MemosAction = (prevMemo: Memo[]) => Memo[];

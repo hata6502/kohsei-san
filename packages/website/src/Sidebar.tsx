@@ -11,12 +11,14 @@ import GetAppIcon from "@mui/icons-material/GetApp";
 import HelpIcon from "@mui/icons-material/Help";
 import HomeIcon from "@mui/icons-material/Home";
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
+import NotesIcon from "@mui/icons-material/Notes";
+import ScheduleIcon from "@mui/icons-material/Schedule";
 import TwitterIcon from "@mui/icons-material/Twitter";
-import { createMemo, getMemoTitle } from "./useMemo";
+import { createMemo, getMemoSchedule, getMemoTitle } from "./useMemo";
 import type { Memo, MemosAction } from "./useMemo";
 
 const DrawerContainer = styled("div")({
-  width: 250,
+  width: 320,
 });
 
 const MemoText = styled(ListItemText)({
@@ -88,16 +90,40 @@ const Sidebar: React.FunctionComponent<SidebarProps> = ({
           </ListItemButton>
         </ListItem>
 
-        {memos.map((memo) => (
-          <ListItem disablePadding key={memo.id}>
-            <ListItemButton
-              onClick={() => handleMemoClick(memo.id)}
-              selected={memo.id === memoId}
-            >
-              <MemoText primary={getMemoTitle(memo)} />
-            </ListItemButton>
-          </ListItem>
-        ))}
+        {[...memos]
+          .sort((a, b) => {
+            const aScheduleTime = getMemoSchedule(a)?.getTime() ?? Infinity;
+            const bScheduleTime = getMemoSchedule(b)?.getTime() ?? Infinity;
+            if (aScheduleTime !== bScheduleTime) {
+              return aScheduleTime - bScheduleTime;
+            }
+
+            const aUpdatedTime = a.updatedAt
+              ? new Date(a.updatedAt).getTime()
+              : -Infinity;
+            const bUpdatedTime = b.updatedAt
+              ? new Date(b.updatedAt).getTime()
+              : -Infinity;
+            return bUpdatedTime - aUpdatedTime;
+          })
+          .map((memo) => (
+            <ListItem disablePadding key={memo.id}>
+              <ListItemButton
+                onClick={() => handleMemoClick(memo.id)}
+                selected={memo.id === memoId}
+              >
+                <ListItemIcon>
+                  {getMemoSchedule(memo) ? (
+                    <ScheduleIcon titleAccess="スケジュール" />
+                  ) : (
+                    <NotesIcon titleAccess="メモ" />
+                  )}
+                </ListItemIcon>
+
+                <MemoText primary={getMemoTitle(memo)} />
+              </ListItemButton>
+            </ListItem>
+          ))}
       </List>
 
       <Divider />
