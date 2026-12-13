@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1"
+    />
+    <title>予定は、メモの一行目に書く - 校正さん</title>
+    <meta
+      name="description"
+      content="校正さんでは、メモの一行目に日付を書くと、予定を日付順に一覧の上部で見返せます。"
+    />
+    <meta property="og:title" content="予定は、メモの一行目に書く" />
+    <meta
+      property="og:description"
+      content="校正さんでは、メモの一行目に日付を書くと、予定を日付順に一覧の上部で見返せます。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://kohsei-san.hata6502.com/lp/blog/memo-schedule/"
+    />
+    <meta
+      property="og:image"
+      content="https://kohsei-san.hata6502.com/lp/assets/memo-schedule-after.png"
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="../../style.css" />
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "tzb0jilbb4");
+    </script>
+  </head>
+  <body class="article-page article-page-memo-schedule">
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="../../">
+          <span class="brand-lockup">
+            <img
+              src="/favicon.png"
+              alt=""
+              width="31"
+              height="31"
+              class="brand-mark"
+            />
+            <span class="brand-name">校正さん</span>
+          </span>
+        </a>
+
+        <input class="nav-toggle" type="checkbox" id="nav-toggle" />
+        <label class="nav-toggle-button" for="nav-toggle" aria-label="メニュー">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+
+        <div class="nav-panel">
+          <nav aria-label="Primary">
+            <ul class="site-nav">
+              <li>
+                <a
+                  href="https://help.hata6502.com/?q=%E6%A0%A1%E6%AD%A3%E3%81%95%E3%82%93"
+                  >ヘルプ</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/sponsors/hata6502">寄付</a>
+              </li>
+            </ul>
+          </nav>
+
+          <a class="button button-small" href="https://kohsei-san.hata6502.com/"
+            >起動する</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="article-section">
+        <div class="container">
+          <article class="article-shell">
+            <h1 class="article-title">予定は、メモの一行目に書く</h1>
+            <div class="article-content">
+              <p>
+                校正さんは、文章の見直しができるスマホ向けのメモ帳です。僕は普段からここに予定も書いていて、メモを開くたびに、その日付が一覧で見つけやすいといいなと思っていました。
+              </p>
+              <p>
+                たとえば「展示を見に行く」とだけ書いておいて、行く日が決まったら一行目を「12/19
+                展示を見に行く」にする。これで時計のアイコンが付き、メモ一覧の上の方に移ります。
+              </p>
+
+              <div
+                class="memo-schedule-figures"
+                aria-label="タイトルに日付を加える前後のメモ一覧"
+              >
+                <figure>
+                  <a href="../../assets/memo-schedule-before.png"
+                    ><img
+                      class="article-image"
+                      src="../../assets/memo-schedule-before.png"
+                      width="320"
+                      height="256"
+                      alt="12/21 図書館に本を返す、展示を見に行く、買い物リストの順。展示のメモには通常のメモアイコンが付いている。"
+                  /></a>
+                  <figcaption>
+                    日付を足す前。「展示を見に行く」は通常のメモとして並ぶ。
+                  </figcaption>
+                </figure>
+                <figure>
+                  <a href="../../assets/memo-schedule-after.png"
+                    ><img
+                      class="article-image"
+                      src="../../assets/memo-schedule-after.png"
+                      width="320"
+                      height="256"
+                      alt="12/19 展示を見に行く、12/21 図書館に本を返す、買い物リストの順。最初の2件に時計アイコンが付いている。"
+                  /></a>
+                  <figcaption>
+                    日付を足した後。時計のアイコンが付き、12/21
+                    の予定より上に移る。
+                  </figcaption>
+                </figure>
+              </div>
+
+              <p>
+                見出しの下には、会場の場所や当日の持ち物を書いておけます。一覧で日付を見て、開けばその場で書いたメモを読み返せます。
+              </p>
+
+              <h2>予定も、いつものメモ一覧で見返す</h2>
+              <p>
+                日付を拾えたメモは、日付が古い順に並びます。過ぎた予定もその順番に残ります。同じ日付のメモや、日付のないメモ同士は、更新が新しい順です。
+              </p>
+              <p>
+                書くときは
+                <code>12/19</code>
+                のようにスラッシュを使うと拾いやすいです。年をまたぐ予定には
+                <code>2027/1/10</code>
+                のように年も書けます。「12月19日」や日付の範囲は、意図した日付で拾えないことがあります。
+              </p>
+              <p>
+                見直したい文章を書くときも、次の予定を控えるときも、まず同じメモ帳を開く。普段から書く場所にしておくと、後で自分が読み返したり、校正さんに相談したりするときに参照できるメモも少しずつ増えていきます。
+              </p>
+              <p>
+                <a class="button" href="https://kohsei-san.hata6502.com/"
+                  >校正さんを開く</a
+                >
+              </p>
+              <p>
+                <a href="https://help.hata6502.com/--6b1e237fe2c7d141729d727a"
+                  >開発時のメモ</a
+                >
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <div class="footer-brand">
+          <a class="brand footer-brand-link" href="../../">
+            <span class="brand-lockup">
+              <img
+                src="/favicon.png"
+                alt=""
+                width="31"
+                height="31"
+                class="brand-mark"
+              />
+              <span class="brand-name">校正さん</span>
+            </span>
+          </a>
+          <p>スマホで使える文章校正メモ</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <ul>
+            <li>
+              <a
+                href="https://help.hata6502.com/?q=%E6%A0%A1%E6%AD%A3%E3%81%95%E3%82%93"
+                >ヘルプ</a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/sponsors/hata6502">寄付</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="footer-meta">
+          <small>
+            Copyright (c)
+            <a href="https://x.com/hato6502">
+              hata6502
+              <img
+                src="../../assets/hata6502-twitter-icon.png"
+                alt=""
+                width="256"
+                height="256"
+                class="footer-meta-avatar"
+              />
+            </a>
+          </small>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -641,7 +641,8 @@ a {
 }
 
 .article-page-creative .article-content h2,
-.article-page-read-aloud .article-content h2 {
+.article-page-read-aloud .article-content h2,
+.article-page-memo-schedule .article-content h2 {
   margin-top: 38px;
 }
 
@@ -1002,6 +1003,30 @@ a {
   line-height: 1.75;
 }
 
-.article-page-read-aloud .article-content .button {
+.article-page-read-aloud .article-content .button,
+.article-page-memo-schedule .article-content .button {
   color: #ffffff;
+}
+
+.memo-schedule-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 320px));
+  gap: 24px;
+  margin: 28px 0;
+}
+
+.memo-schedule-figures figure {
+  margin: 0;
+}
+
+.memo-schedule-figures .article-image {
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.memo-schedule-figures figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
 }
