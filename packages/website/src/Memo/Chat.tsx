@@ -292,6 +292,7 @@ export const Chat: FunctionComponent<{
     tools: Tools({ toolkit }),
     suggestions: Suggestions([
       "文章全体を校閲して",
+      "OCRや文字起こしを補正して",
       "他のメモとのズレを探して",
       "文章から読み取れる感情を教えて",
       "文章を読み上げ確認したい",
