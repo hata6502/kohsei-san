@@ -101,6 +101,7 @@ export const useMemo = (): {
 } => {
   const searchParams = new URLSearchParams(window.location.search);
 
+  const memoParam = searchParams.get("memo");
   const textParam = searchParams.get("text");
   const titleParam = searchParams.get("title");
   const urlParam = searchParams.get("url");
@@ -139,13 +140,21 @@ export const useMemo = (): {
     () =>
       isShared
         ? memos[memos.length - 1].id
-        : (localStorage.getItem("memoId") ?? ""),
+        : (memoParam ?? localStorage.getItem("memoId") ?? ""),
   );
 
   const [isSaveErrorOpen, setIsSaveErrorOpen] = useState(false);
   const [chatEnabled, setChatEnabled] = useState(
     () => localStorage.getItem("chatEnabled") === "true",
   );
+
+  useEffect(() => {
+    if (memoParam !== null && memoParam !== memoId) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("memo");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [memoId, memoParam]);
 
   useEffect(() => {
     try {

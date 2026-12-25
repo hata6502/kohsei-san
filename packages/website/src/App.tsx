@@ -249,6 +249,7 @@ const App: React.FunctionComponent<{ lintWorker: Worker }> = ({
           </MemoContainer>
         ) : (
           <Home
+            memos={memos}
             chatEnabled={chatEnabled}
             dispatchMemoId={dispatchMemoId}
             setChatEnabled={setChatEnabled}

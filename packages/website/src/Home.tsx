@@ -11,6 +11,7 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
+import { Chat } from "./Chat";
 import { createMemo } from "./useMemo";
 import type { Memo, MemosAction } from "./useMemo";
 
@@ -20,11 +21,12 @@ const HomeContainer = styled(Container)(({ theme }) => ({
 }));
 
 const Home: React.FunctionComponent<{
+  memos: Memo[];
   chatEnabled: boolean;
   dispatchMemoId: Dispatch<Memo["id"]>;
   setChatEnabled: Dispatch<SetStateAction<boolean>>;
   setMemos: Dispatch<MemosAction>;
-}> = ({ chatEnabled, dispatchMemoId, setChatEnabled, setMemos }) => {
+}> = ({ memos, chatEnabled, dispatchMemoId, setChatEnabled, setMemos }) => {
   const handleAddMemoClick = () => {
     const memo = createMemo();
     setMemos((prevMemos) => [memo, ...prevMemos]);
@@ -79,6 +81,8 @@ const Home: React.FunctionComponent<{
             </Stack>
           </CardContent>
         </Card>
+
+        {chatEnabled && <Chat memos={memos} dispatchMemos={setMemos} />}
       </Stack>
     </HomeContainer>
   );
