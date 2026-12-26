@@ -313,15 +313,9 @@ export const Chat: FunctionComponent<{
     ),
   });
 
-  const threadId = memo?.id ?? "home";
-
   class SingleThreadListAdapter extends InMemoryThreadListAdapter {
-    async fetch(id: string) {
-      if (id !== threadId) {
-        throw new Error(`Unknown thread: ${id}`);
-      }
-
-      return { remoteId: id, status: "regular" as const };
+    async fetch(threadId: string) {
+      return { remoteId: threadId, status: "regular" as const };
     }
   }
 
@@ -430,7 +424,7 @@ export const Chat: FunctionComponent<{
         },
       }),
     adapter: new SingleThreadListAdapter(),
-    threadId,
+    threadId: memo?.id ?? "home",
   });
 
   return (
