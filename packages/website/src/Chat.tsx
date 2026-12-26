@@ -337,8 +337,7 @@ export const Chat: FunctionComponent<{
         load: async () => {
           const homeHeadId = localStorage.getItem("homeChatHistoryHeadID");
           const headId = memo ? memo.chatHistoryHeadID : homeHeadId;
-          const chatHistory = getChatHistory();
-          const byId = new Map(chatHistory.map((item) => [item.id, item]));
+          const byId = new Map(getChatHistory().map((item) => [item.id, item]));
           const reachable = new Set<string>();
           const messages: ChatHistoryItem[] = [];
           for (const head of [
@@ -355,11 +354,9 @@ export const Chat: FunctionComponent<{
             }
           }
 
-          if (reachable.size !== chatHistory.length) {
-            setChatHistory(
-              chatHistory.filter((item) => reachable.has(item.id)),
-            );
-          }
+          setChatHistory(
+            [...byId.values()].filter((item) => reachable.has(item.id)),
+          );
           return {
             headId,
             messages: messages.reverse().map(formatAdapter.decode),
