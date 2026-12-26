@@ -37,10 +37,10 @@ import type { Dispatch, FunctionComponent } from "react";
 import remarkGfm from "remark-gfm";
 import { z } from "zod";
 
-import type { ProofreadingMessage } from "../lintWorker";
-import { getMemoSectionTitles, getMemoTitle } from "../useMemo";
-import type { Memo, MemosAction } from "../useMemo";
-import { read_aloud } from "./readAlound";
+import type { ProofreadingMessage } from "./lintWorker";
+import { getMemoSectionTitles, getMemoTitle } from "./useMemo";
+import type { Memo, MemosAction } from "./useMemo";
+import { read_aloud } from "./Memo/readAlound";
 
 const getMemoParameters = z.object({});
 type GetMemoParameters = z.infer<typeof getMemoParameters>;
@@ -84,7 +84,7 @@ type SetAILintMessagesParameters = z.infer<typeof setAILintMessagesParameters>;
 interface SetAILintMessagesResult {}
 
 export const Chat: FunctionComponent<{
-  memo: Memo;
+  memo?: Memo;
   memos: Memo[];
   dispatchMemos: Dispatch<MemosAction>;
 }> = ({ memo, memos, dispatchMemos }) => {
@@ -98,10 +98,12 @@ export const Chat: FunctionComponent<{
           type: "frontend",
           description: "文章を取得する",
           parameters: getMemoParameters,
-          execute: () => ({
-            result: memo.result,
-            text: memo.text,
-          }),
+          execute: () => {
+            if (!memo) {
+              throw new Error("No memo is currently open");
+            }
+            return { result: memo.result, text: memo.text };
+          },
           render: ({ status, isError }) => {
             if (isError) {
               return null;
@@ -122,7 +124,7 @@ export const Chat: FunctionComponent<{
           parameters: listOtherMemosParameters,
           execute: () => ({
             memos: memos
-              .filter(({ id }) => id !== memo.id)
+              .filter(({ id }) => id !== memo?.id)
               .map((memo) => ({
                 id: memo.id,
                 title: getMemoTitle(memo),
@@ -142,7 +144,7 @@ export const Chat: FunctionComponent<{
           execute: ({ ids }) => ({
             memos: ids.map((id) => {
               const otherMemo = memos.find(
-                (otherMemo) => otherMemo.id === id && otherMemo.id !== memo.id,
+                (otherMemo) => otherMemo.id === id && otherMemo.id !== memo?.id,
               );
               if (!otherMemo) {
                 throw new Error(`Unknown other memo id: ${id}`);
@@ -173,6 +175,10 @@ export const Chat: FunctionComponent<{
           description: "AIによる見直し箇所をセットする",
           parameters: setAILintMessagesParameters,
           execute: ({ messages }) => {
+            if (!memo) {
+              throw new Error("No memo is currently open");
+            }
+
             const errors: string[] = [];
 
             const aiMessages: ProofreadingMessage[] = messages.flatMap(
@@ -285,28 +291,31 @@ export const Chat: FunctionComponent<{
           SetAILintMessagesResult
         >,
       }),
-    [memo.result, memo.text, memos],
+    [memo, memos, dispatchMemos],
   );
 
   const aui = useAui({
     tools: Tools({ toolkit }),
-    suggestions: Suggestions([
-      "文章全体を校閲して",
-      "OCRや文字起こしを補正して",
-      "他のメモとのズレを探して",
-      "文章から読み取れる感情を教えて",
-      "文章を読み上げ確認したい",
-    ]),
+    suggestions: Suggestions(
+      memo
+        ? [
+            "文章全体を校閲して",
+            "OCRや文字起こしを補正して",
+            "他のメモとのズレを探して",
+            "文章から読み取れる感情を教えて",
+            "文章を読み上げ確認したい",
+          ]
+        : [
+            "最近書いたメモを振り返りたい",
+            "昔書いたメモを探したい",
+            "メモに共通するテーマを教えて",
+          ],
+    ),
   });
 
   class SingleThreadListAdapter extends InMemoryThreadListAdapter {
     async fetch(threadId: string) {
-      const threadMemo = memos.find((memo) => memo.id === threadId);
-      if (!threadMemo?.chatHistoryHeadID) {
-        throw new Error(`Chat history head not found for memo: ${threadId}`);
-      }
-
-      return { remoteId: threadMemo.id, status: "regular" as const };
+      return { remoteId: threadId, status: "regular" as const };
     }
   }
 
@@ -320,64 +329,75 @@ export const Chat: FunctionComponent<{
 
       const getChatHistory = (): ChatHistoryItem[] =>
         JSON.parse(localStorage.getItem("chatHistory") ?? "[]");
-      const setChatHistory = (
-        action: (prevChatHistory: ChatHistoryItem[]) => ChatHistoryItem[],
-      ) => {
-        localStorage.setItem(
-          "chatHistory",
-          JSON.stringify(action(getChatHistory())),
-        );
+      const setChatHistory = (chatHistoryItems: ChatHistoryItem[]) => {
+        localStorage.setItem("chatHistory", JSON.stringify(chatHistoryItems));
       };
 
       return {
         load: async () => {
-          setChatHistory((prevChatHistory) => {
-            const reachableMessageIDs = new Set<string>();
-            for (const memo of memos) {
-              let messageID = memo.chatHistoryHeadID;
-              while (messageID) {
-                reachableMessageIDs.add(messageID);
-
-                messageID =
-                  prevChatHistory.find(
-                    (chatHistoryItem) => chatHistoryItem.id === messageID,
-                  )?.parent_id ?? undefined;
+          const reachableChatHistoryItemIds = new Set<string>();
+          const currentChatHistoryItems: ChatHistoryItem[] = [];
+          const homeHeadId = localStorage.getItem("homeChatHistoryHeadID");
+          const currentHeadId = memo ? memo.chatHistoryHeadID : homeHeadId;
+          const chatHistory = getChatHistory();
+          for (const headId of [
+            homeHeadId,
+            ...memos.map((memo) => memo.chatHistoryHeadID),
+          ]) {
+            let chatHistoryItemId = headId;
+            while (chatHistoryItemId) {
+              const chatHistoryItem = chatHistory.find(
+                ({ id }) => id === chatHistoryItemId,
+              );
+              if (!chatHistoryItem) {
+                break;
               }
+
+              reachableChatHistoryItemIds.add(chatHistoryItemId);
+              if (headId === currentHeadId) {
+                currentChatHistoryItems.unshift(chatHistoryItem);
+              }
+
+              chatHistoryItemId = chatHistoryItem.parent_id;
             }
+          }
 
-            return prevChatHistory.filter((chatHistoryItem) =>
-              reachableMessageIDs.has(chatHistoryItem.id),
-            );
-          });
-
+          setChatHistory(
+            chatHistory.filter((chatHistoryItem) =>
+              reachableChatHistoryItemIds.has(chatHistoryItem.id),
+            ),
+          );
           return {
-            headId: memo.chatHistoryHeadID,
-            messages: getChatHistory().map(formatAdapter.decode),
+            headId: currentHeadId,
+            messages: currentChatHistoryItems.map(formatAdapter.decode),
           };
         },
-        append: async (item) => {
-          const id = formatAdapter.getId(item.message);
+        append: async (chatHistoryItem) => {
+          const id = formatAdapter.getId(chatHistoryItem.message);
 
-          setChatHistory((prevChatHistory) => {
-            const chatHistory = [...prevChatHistory];
-            chatHistory.push({
+          setChatHistory([
+            ...getChatHistory(),
+            {
               id,
-              parent_id: item.parentId,
+              parent_id: chatHistoryItem.parentId,
               format: formatAdapter.format,
-              content: formatAdapter.encode(item),
-            });
-            return chatHistory;
-          });
+              content: formatAdapter.encode(chatHistoryItem),
+            },
+          ]);
 
-          dispatchMemos((prevMemos) =>
-            prevMemos.map((prevMemo) => {
-              if (prevMemo.id !== memo.id) {
-                return prevMemo;
-              }
+          if (!memo) {
+            localStorage.setItem("homeChatHistoryHeadID", id);
+          } else {
+            dispatchMemos((prevMemos) =>
+              prevMemos.map((prevMemo) => {
+                if (prevMemo.id !== memo.id) {
+                  return prevMemo;
+                }
 
-              return { ...prevMemo, chatHistoryHeadID: id };
-            }),
-          );
+                return { ...prevMemo, chatHistoryHeadID: id };
+              }),
+            );
+          }
         },
       };
     },
@@ -410,7 +430,7 @@ export const Chat: FunctionComponent<{
         },
       }),
     adapter: new SingleThreadListAdapter(),
-    threadId: memo.id,
+    threadId: memo?.id ?? "home",
   });
 
   return (

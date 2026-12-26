@@ -17,7 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { createMemo, useDispatchSetting } from "../useMemo";
 import type { Memo, MemosAction } from "../useMemo";
-import { Chat } from "./Chat";
+import { Chat } from "../Chat";
 import { SettingDialog } from "./SettingDialog";
 
 export const MemoActions: React.FunctionComponent<{

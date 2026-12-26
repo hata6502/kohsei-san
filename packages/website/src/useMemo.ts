@@ -99,53 +99,57 @@ export const useMemo = (): {
   setChatEnabled: Dispatch<SetStateAction<boolean>>;
   setIsSaveErrorOpen: Dispatch<SetStateAction<boolean>>;
 } => {
-  const searchParams = new URLSearchParams(window.location.search);
-
-  const textParam = searchParams.get("text");
-  const titleParam = searchParams.get("title");
-  const urlParam = searchParams.get("url");
-
-  const isShared =
-    textParam !== null || titleParam !== null || urlParam !== null;
-
   const [memos, dispatchMemos] = useReducer(
     (state: Memo[], action: MemosAction) => action(state),
     undefined,
     (): Memo[] => {
       const memosItem = localStorage.getItem("memos");
-      const localStorageMemos: Memo[] = memosItem ? JSON.parse(memosItem) : [];
-
-      return [
-        ...localStorageMemos,
-        ...(isShared
-          ? [
-              {
-                ...createMemo(),
-                text: [
-                  ...(titleParam ? [titleParam] : []),
-                  ...(textParam ? [textParam] : []),
-                  ...(urlParam ? [urlParam] : []),
-                ].join("\n\n"),
-              },
-            ]
-          : []),
-      ];
+      return memosItem ? JSON.parse(memosItem) : [];
     },
   );
 
   const [memoId, dispatchMemoId] = useReducer(
     (_: Memo["id"], action: Memo["id"]) => action,
     undefined,
-    () =>
-      isShared
-        ? memos[memos.length - 1].id
-        : (localStorage.getItem("memoId") ?? ""),
+    () => localStorage.getItem("memoId") ?? "",
   );
 
   const [isSaveErrorOpen, setIsSaveErrorOpen] = useState(false);
   const [chatEnabled, setChatEnabled] = useState(
     () => localStorage.getItem("chatEnabled") === "true",
   );
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const memoParam = url.searchParams.get("memo");
+    if (memoParam === null) {
+      return;
+    }
+
+    dispatchMemoId(memoParam);
+    url.searchParams.delete("memo");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const titleParam = url.searchParams.get("title");
+    const textParam = url.searchParams.get("text");
+    const urlParam = url.searchParams.get("url");
+    if (titleParam !== null || textParam !== null || urlParam !== null) {
+      const memo = {
+        ...createMemo(),
+        text: [titleParam, textParam, urlParam].filter(Boolean).join("\n\n"),
+      };
+      dispatchMemos((memos) => [...memos, memo]);
+      dispatchMemoId(memo.id);
+
+      url.searchParams.delete("title");
+      url.searchParams.delete("text");
+      url.searchParams.delete("url");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, []);
 
   useEffect(() => {
     try {
