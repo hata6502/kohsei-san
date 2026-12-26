@@ -122,11 +122,13 @@ export const useMemo = (): {
   useEffect(() => {
     const url = new URL(window.location.href);
     const memoParam = url.searchParams.get("memo");
-    if (memoParam !== null) {
-      dispatchMemoId(memoParam);
-      url.searchParams.delete("memo");
-      window.history.replaceState(window.history.state, "", url);
+    if (memoParam === null) {
+      return;
     }
+
+    dispatchMemoId(memoParam);
+    url.searchParams.delete("memo");
+    window.history.replaceState(window.history.state, "", url);
   }, []);
 
   useEffect(() => {
