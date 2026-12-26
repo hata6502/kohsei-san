@@ -112,7 +112,7 @@ export const Edit: React.FunctionComponent<{
     const handleLintWorkerMessage = (
       event: MessageEvent<LintWorkerResultMessage>,
     ) => {
-      if (event.data.memoId !== memo.id || event.data.text !== memo.text) {
+      if (event.data.memoId !== memo.id) {
         return;
       }
 
