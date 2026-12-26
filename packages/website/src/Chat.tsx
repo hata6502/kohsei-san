@@ -380,18 +380,17 @@ export const Chat: FunctionComponent<{
 
           if (!memo) {
             localStorage.setItem("homeChatHistoryHeadID", id);
-            return;
+          } else {
+            dispatchMemos((prevMemos) =>
+              prevMemos.map((prevMemo) => {
+                if (prevMemo.id !== memo.id) {
+                  return prevMemo;
+                }
+
+                return { ...prevMemo, chatHistoryHeadID: id };
+              }),
+            );
           }
-
-          dispatchMemos((prevMemos) =>
-            prevMemos.map((prevMemo) => {
-              if (prevMemo.id !== memo.id) {
-                return prevMemo;
-              }
-
-              return { ...prevMemo, chatHistoryHeadID: id };
-            }),
-          );
         },
       };
     },
