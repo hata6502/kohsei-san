@@ -337,7 +337,6 @@ export const Chat: FunctionComponent<{
         load: async () => {
           const reachableChatHistoryItemIds = new Set<string>();
           const currentChatHistoryItems: ChatHistoryItem[] = [];
-
           const homeHeadId = localStorage.getItem("homeChatHistoryHeadID");
           const currentHeadId = memo ? memo.chatHistoryHeadID : homeHeadId;
           const chatHistoryItems = new Map(
