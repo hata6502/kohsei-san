@@ -349,16 +349,19 @@ export const Chat: FunctionComponent<{
             homeHeadId,
             ...memos.map((memo) => memo.chatHistoryHeadID),
           ]) {
-            let chatHistoryItem = headId && chatHistoryItems.get(headId);
-            while (chatHistoryItem) {
-              reachableChatHistoryItemIds.add(chatHistoryItem.id);
+            let chatHistoryItemId = headId;
+            while (chatHistoryItemId) {
+              const chatHistoryItem = chatHistoryItems.get(chatHistoryItemId);
+              if (!chatHistoryItem) {
+                break;
+              }
+
+              reachableChatHistoryItemIds.add(chatHistoryItemId);
               if (headId === currentHeadId) {
                 currentChatHistoryItems.unshift(chatHistoryItem);
               }
 
-              chatHistoryItem =
-                chatHistoryItem.parent_id &&
-                chatHistoryItems.get(chatHistoryItem.parent_id);
+              chatHistoryItemId = chatHistoryItem.parent_id;
             }
           }
 
