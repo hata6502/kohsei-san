@@ -329,49 +329,58 @@ export const Chat: FunctionComponent<{
 
       const getChatHistory = (): ChatHistoryItem[] =>
         JSON.parse(localStorage.getItem("chatHistory") ?? "[]");
-      const setChatHistory = (items: ChatHistoryItem[]) => {
-        localStorage.setItem("chatHistory", JSON.stringify(items));
+      const setChatHistory = (chatHistoryItems: ChatHistoryItem[]) => {
+        localStorage.setItem("chatHistory", JSON.stringify(chatHistoryItems));
       };
 
       return {
         load: async () => {
           const homeHeadId = localStorage.getItem("homeChatHistoryHeadID");
-          const headId = memo ? memo.chatHistoryHeadID : homeHeadId;
-          const byId = new Map(getChatHistory().map((item) => [item.id, item]));
+          const currentHeadId = memo ? memo.chatHistoryHeadID : homeHeadId;
+          const chatHistoryItemById = new Map(
+            getChatHistory().map((chatHistoryItem) => [
+              chatHistoryItem.id,
+              chatHistoryItem,
+            ]),
+          );
           const reachable = new Set<string>();
           const messages: ChatHistoryItem[] = [];
-          for (const head of [
+          for (const headId of [
             homeHeadId,
             ...memos.map((memo) => memo.chatHistoryHeadID),
           ]) {
-            let item = head && byId.get(head);
-            while (item && !reachable.has(item.id)) {
-              reachable.add(item.id);
-              if (head === headId) {
-                messages.push(item);
+            let chatHistoryItem = headId && chatHistoryItemById.get(headId);
+            while (chatHistoryItem && !reachable.has(chatHistoryItem.id)) {
+              reachable.add(chatHistoryItem.id);
+              if (headId === currentHeadId) {
+                messages.unshift(chatHistoryItem);
               }
-              item = item.parent_id && byId.get(item.parent_id);
+              chatHistoryItem =
+                chatHistoryItem.parent_id &&
+                chatHistoryItemById.get(chatHistoryItem.parent_id);
             }
           }
 
           setChatHistory(
-            [...byId.values()].filter((item) => reachable.has(item.id)),
+            [...chatHistoryItemById.values()].filter((chatHistoryItem) =>
+              reachable.has(chatHistoryItem.id),
+            ),
           );
           return {
-            headId,
-            messages: messages.reverse().map(formatAdapter.decode),
+            headId: currentHeadId,
+            messages: messages.map(formatAdapter.decode),
           };
         },
-        append: async (item) => {
-          const id = formatAdapter.getId(item.message);
+        append: async (chatHistoryItem) => {
+          const id = formatAdapter.getId(chatHistoryItem.message);
 
           setChatHistory([
             ...getChatHistory(),
             {
               id,
-              parent_id: item.parentId,
+              parent_id: chatHistoryItem.parentId,
               format: formatAdapter.format,
-              content: formatAdapter.encode(item),
+              content: formatAdapter.encode(chatHistoryItem),
             },
           ]);
 
