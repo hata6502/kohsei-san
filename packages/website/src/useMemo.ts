@@ -140,7 +140,7 @@ export const useMemo = (): {
     () =>
       isShared
         ? memos[memos.length - 1].id
-        : (memoParam ?? localStorage.getItem("memoId") ?? ""),
+        : (localStorage.getItem("memoId") ?? ""),
   );
 
   const [isSaveErrorOpen, setIsSaveErrorOpen] = useState(false);
@@ -149,12 +149,16 @@ export const useMemo = (): {
   );
 
   useEffect(() => {
-    if (memoParam !== null && memoParam !== memoId) {
+    if (memoParam !== null) {
+      if (!isShared && memoParam !== memoId) {
+        dispatchMemoId(memoParam);
+      }
+
       const url = new URL(window.location.href);
       url.searchParams.delete("memo");
       window.history.replaceState(window.history.state, "", url);
     }
-  }, [memoId, memoParam]);
+  }, [isShared, memoId, memoParam]);
 
   useEffect(() => {
     try {
