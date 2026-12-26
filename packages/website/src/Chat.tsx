@@ -358,6 +358,7 @@ export const Chat: FunctionComponent<{
               if (headId === currentHeadId) {
                 currentChatHistoryItems.unshift(chatHistoryItem);
               }
+
               chatHistoryItem =
                 chatHistoryItem.parent_id &&
                 chatHistoryItems.get(chatHistoryItem.parent_id);
