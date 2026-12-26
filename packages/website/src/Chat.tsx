@@ -343,17 +343,20 @@ export const Chat: FunctionComponent<{
               chatHistoryItem,
             ]),
           );
-          const reachable = new Set<string>();
-          const messages: ChatHistoryItem[] = [];
+          const reachableChatHistoryItemIds = new Set<string>();
+          const currentChatHistoryItems: ChatHistoryItem[] = [];
           for (const headId of [
             homeHeadId,
             ...memos.map((memo) => memo.chatHistoryHeadID),
           ]) {
             let chatHistoryItem = headId && chatHistoryItemById.get(headId);
-            while (chatHistoryItem && !reachable.has(chatHistoryItem.id)) {
-              reachable.add(chatHistoryItem.id);
+            while (
+              chatHistoryItem &&
+              !reachableChatHistoryItemIds.has(chatHistoryItem.id)
+            ) {
+              reachableChatHistoryItemIds.add(chatHistoryItem.id);
               if (headId === currentHeadId) {
-                messages.unshift(chatHistoryItem);
+                currentChatHistoryItems.unshift(chatHistoryItem);
               }
               chatHistoryItem =
                 chatHistoryItem.parent_id &&
@@ -363,12 +366,12 @@ export const Chat: FunctionComponent<{
 
           setChatHistory(
             [...chatHistoryItemById.values()].filter((chatHistoryItem) =>
-              reachable.has(chatHistoryItem.id),
+              reachableChatHistoryItemIds.has(chatHistoryItem.id),
             ),
           );
           return {
             headId: currentHeadId,
-            messages: messages.map(formatAdapter.decode),
+            messages: currentChatHistoryItems.map(formatAdapter.decode),
           };
         },
         append: async (chatHistoryItem) => {
