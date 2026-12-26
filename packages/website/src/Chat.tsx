@@ -350,10 +350,7 @@ export const Chat: FunctionComponent<{
             ...memos.map((memo) => memo.chatHistoryHeadID),
           ]) {
             let chatHistoryItem = headId && chatHistoryItems.get(headId);
-            while (
-              chatHistoryItem &&
-              !reachableChatHistoryItemIds.has(chatHistoryItem.id)
-            ) {
+            while (chatHistoryItem) {
               reachableChatHistoryItemIds.add(chatHistoryItem.id);
               if (headId === currentHeadId) {
                 currentChatHistoryItems.unshift(chatHistoryItem);
