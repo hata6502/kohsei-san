@@ -339,19 +339,16 @@ export const Chat: FunctionComponent<{
           const currentChatHistoryItems: ChatHistoryItem[] = [];
           const homeHeadId = localStorage.getItem("homeChatHistoryHeadID");
           const currentHeadId = memo ? memo.chatHistoryHeadID : homeHeadId;
-          const chatHistoryItems = new Map(
-            getChatHistory().map((chatHistoryItem) => [
-              chatHistoryItem.id,
-              chatHistoryItem,
-            ]),
-          );
+          const chatHistory = getChatHistory();
           for (const headId of [
             homeHeadId,
             ...memos.map((memo) => memo.chatHistoryHeadID),
           ]) {
             let chatHistoryItemId = headId;
             while (chatHistoryItemId) {
-              const chatHistoryItem = chatHistoryItems.get(chatHistoryItemId);
+              const chatHistoryItem = chatHistory.find(
+                ({ id }) => id === chatHistoryItemId,
+              );
               if (!chatHistoryItem) {
                 break;
               }
@@ -366,7 +363,7 @@ export const Chat: FunctionComponent<{
           }
 
           setChatHistory(
-            [...chatHistoryItems.values()].filter((chatHistoryItem) =>
+            chatHistory.filter((chatHistoryItem) =>
               reachableChatHistoryItemIds.has(chatHistoryItem.id),
             ),
           );
