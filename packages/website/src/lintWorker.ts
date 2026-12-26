@@ -34,10 +34,12 @@ self.kuromojin = {
 
 export interface LintWorkerLintMessage {
   lintOption: LintOption;
+  memoId: string;
   text: string;
 }
 
 export interface LintWorkerResultMessage {
+  memoId: string;
   result: ProofreadingResult;
   text: string;
 }
@@ -46,6 +48,7 @@ addEventListener(
   "message",
   async (event: MessageEvent<LintWorkerLintMessage>) => {
     postMessage({
+      memoId: event.data.memoId,
       result: await lint({
         lintOption: event.data.lintOption,
         text: event.data.text,
